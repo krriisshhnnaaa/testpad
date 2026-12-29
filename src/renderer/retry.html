@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self';" />
+  <title>Testpad Client — Connection Error</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card">
+      <h2>Unable to load assessment page</h2>
+      <p id="reason" class="subtitle">Check your network connection and retry.</p>
+      <div class="actions">
+        <button id="retry-btn" class="btn-primary">Retry</button>
+        <button id="close-btn" class="btn-secondary">Close</button>
+      </div>
+    </section>
+  </main>
+  <script src="./retry.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "testpad-client",
+  "productName": "Testpad Client",
+  "version": "1.0.0",
+  "description": "Clean-room Electron desktop assessment client (Windows) with fullscreen exam window, camera/audio recording, and SQLite-backed upload queue.",
+  "main": "src/main/index.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "ELECTRON_ENABLE_LOGGING=1 electron .",
+    "build:win": "electron-builder --win --x64",
+    "build:win:portable": "electron-builder --win portable --x64",
+    "check": "node -e \"const fs=require('fs'),p=require('path'),cp=require('child_process');function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory())walk(f);else if(f.endsWith('.js'))cp.execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}}walk('src');console.log('Syntax check passed.');\""
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7",
+    "electron-log": "^5.3.0",
+    "electron-updater": "^6.3.9",
+    "form-data": "^4.0.1",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}

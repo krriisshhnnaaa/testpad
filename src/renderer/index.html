@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' blob:;"
+  />
+  <title>Testpad Client</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="alert" class="alert hidden" role="status" aria-live="polite"></div>
+
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+  </div>
+
+  <main class="container">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>Testpad Client</h1>
+      </div>
+      <span id="app-version" class="badge">v1.0.0</span>
+    </header>
+
+    <section class="card">
+      <h2>Launch Assessment</h2>
+      <p class="subtitle">
+        Enter an authorized exam or invite link. The assessment web app and code editor load directly inside a dedicated Electron exam window.
+      </p>
+
+      <form id="launch-form" novalidate>
+        <label for="exam-url">Exam / Invite URL</label>
+        <input
+          id="exam-url"
+          type="url"
+          placeholder="https://exam.example.edu/invite/..."
+          autocomplete="off"
+          required
+        />
+
+        <div class="row">
+          <div class="field">
+            <label for="quiz-id">Quiz ID (optional)</label>
+            <input id="quiz-id" type="text" placeholder="quiz-101" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="user-id">User ID (optional)</label>
+            <input id="user-id" type="text" placeholder="student-01" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="start-btn" class="btn-primary">Validate &amp; Start Exam</button>
+          <button type="button" id="camera-btn" class="btn-secondary">Test Camera</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card status-grid">
+      <div class="status-item">
+        <span class="status-label">Connected Displays</span>
+        <span id="display-status" class="status-value">Checking...</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Camera Pre-check</span>
+        <span id="camera-status" class="status-value">Not tested</span>
+      </div>
+    </section>
+
+    <section id="preview-section" class="card hidden">
+      <div class="preview-header">
+        <h3>Camera Preview</h3>
+        <button type="button" id="stop-camera-btn" class="btn-secondary btn-sm">Stop Preview</button>
+      </div>
+      <video id="camera-preview" autoplay muted playsinline></video>
+    </section>
+
+    <footer class="footer">
+      <span>Clean-room Electron assessment wrapper</span>
+      <button type="button" id="exit-btn" class="btn-link">Exit</button>
+    </footer>
+  </main>
+
+  <script src="./renderer.js"></script>
+</body>
+</html>
