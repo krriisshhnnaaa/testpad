@@ -24,15 +24,18 @@ win:
     - target: portable
       arch:
         - x64
-  artifactName: "${productName}-Setup-${version}.${ext}"
 
 nsis:
+  artifactName: "Testpad-Client-Setup-${version}.${ext}"
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: Testpad Client
+
+portable:
+  artifactName: "Testpad-Client-Portable-${version}.${ext}"
 
 electronFuses:
   runAsNode: false

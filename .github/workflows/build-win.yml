@@ -1,0 +1,79 @@
+name: Build Windows Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run syntax check
+        run: npm run check
+
+      - name: Build Windows executables (NSIS & Portable)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm run build:win
+
+      - name: List built artifacts
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path dist -File | Select-Object Name, Length
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: testpad-client-windows-x64
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $assets = @()
+          $assets += Get-ChildItem -Path dist -Filter "*.exe" | ForEach-Object { $_.FullName }
+          $assets += Get-ChildItem -Path dist -Filter "*.blockmap" -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
+          $latestYml = "dist/latest.yml"
+          if (Test-Path $latestYml) { $assets += (Resolve-Path $latestYml).Path }
+
+          if ($assets.Count -eq 0) {
+            throw "No release artifacts found in dist/"
+          }
+
+          $releaseExists = $false
+          gh release view $env:TAG_NAME *> $null
+          if ($LASTEXITCODE -eq 0) { $releaseExists = $true }
+
+          if ($releaseExists) {
+            gh release upload $env:TAG_NAME @assets --clobber
+          } else {
+            gh release create $env:TAG_NAME @assets `
+              --title "Testpad Client $env:TAG_NAME" `
+              --notes "Automated Windows x64 build for Testpad Client ($env:TAG_NAME).`n`n- **Testpad-Client-Setup-*.exe**: NSIS installer (recommended)`n- **Testpad-Client-Portable-*.exe**: Standalone portable executable`n`n> Note: These builds are currently unsigned. Windows SmartScreen may display an 'Unknown publisher' prompt on first launch." `
+              --latest
+          }
